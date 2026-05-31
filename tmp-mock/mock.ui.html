@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alternative C | Teams & Roster</title>
+    <style>
+        :root {
+            --bg: #eef4fb;
+            --surface: #ffffff;
+            --surface-2: #f7faff;
+            --surface-3: #eef3fb;
+            --text: #132238;
+            --muted: #607086;
+            --line: #d7e0ec;
+            --blue: #2563eb;
+            --navy: #0f172a;
+            --green: #16a34a;
+            --amber: #d97706;
+            --shadow: 0 18px 46px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background:
+                linear-gradient(180deg, #f7fbff 0%, var(--bg) 100%);
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #0f172a 0%, #172554 100%);
+            color: #e2e8f0;
+            padding: 24px 18px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .logo-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            color: var(--navy);
+            background: linear-gradient(135deg, #93c5fd, #86efac);
+        }
+
+        .nav-group {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .nav-item {
+            padding: 12px 14px;
+            border-radius: 14px;
+            color: #cbd5e1;
+            background: transparent;
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .sidebar-card {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .main {
+            padding: 22px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-size: 0.74rem;
+        }
+
+        h1, h2, h3, p { margin: 0; }
+        h1 { font-size: clamp(2rem, 2.8vw, 3.1rem); line-height: 0.96; }
+        .sub { color: var(--muted); margin-top: 10px; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: var(--blue); color: white; }
+        .btn-secondary { background: white; color: var(--text); border: 1px solid var(--line); }
+
+        .dashboard {
+            display: grid;
+            gap: 18px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-main {
+            background:
+                linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(22, 163, 74, 0.05)),
+                var(--surface);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .stat {
+            padding: 14px;
+            border-radius: 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.5rem;
+            margin-top: 5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 300px minmax(0, 1fr) 360px;
+            gap: 18px;
+        }
+
+        .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .muted { color: var(--muted); }
+
+        .search, input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: white;
+            color: var(--text);
+            font: inherit;
+        }
+
+        .search { margin-bottom: 12px; }
+
+        .team-list, .stack {
+            display: grid;
+            gap: 10px;
+        }
+
+        .team {
+            padding: 14px;
+            border-radius: 16px;
+            background: var(--surface-2);
+            border: 1px solid transparent;
+        }
+
+        .team.active {
+            border-color: rgba(37, 99, 235, 0.25);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(255,255,255,1));
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            background: var(--surface-3);
+            color: var(--muted);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 8px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+        }
+
+        th {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--muted);
+        }
+
+        .status-green, .status-amber {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+        }
+
+        .status-green { color: var(--green); }
+        .status-amber { color: var(--amber); }
+
+        .status-green::before,
+        .status-amber::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: currentColor;
+        }
+
+        label {
+            display: grid;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .hint {
+            padding: 14px;
+            border-radius: 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+        }
+
+        @media (max-width: 1240px) {
+            .app,
+            .hero,
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .topbar,
+            .head {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stats,
+            .two {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-mark">MS</div>
+                <div>
+                    <strong>MiniScore</strong>
+                    <p style="margin-top: 4px; color: #94a3b8;">Admin Console</p>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-item">Overview</div>
+                <div class="nav-item active">Teams & Roster</div>
+                <div class="nav-item">Leagues</div>
+                <div class="nav-item">Players</div>
+            </div>
+
+            <div class="sidebar-card">
+                <strong>Registry health</strong>
+                <p style="margin-top: 8px; color: #cbd5e1;">7 pending validations across 3 clubs. River Plate has 2 incomplete player records.</p>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">Alternative C</p>
+                    <h1>More structured, more enterprise, less decorative</h1>
+                    <p class="sub">This version is built around clarity, scanning speed, and long-term admin maintainability.</p>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-secondary">Import</button>
+                    <button class="btn btn-secondary">Archive Team</button>
+                    <button class="btn btn-primary">Save Changes</button>
+                </div>
+            </header>
+
+            <div class="dashboard">
+                <section class="hero">
+                    <article class="card hero-main">
+                        <div class="head">
+                            <div>
+                                <h2>River Plate</h2>
+                                <p class="muted">Selected team record</p>
+                            </div>
+                            <span class="badge">Primera Division</span>
+                        </div>
+                        <p class="sub">A cleaner workspace for teams and roster management when the product needs to scale into a fuller admin suite.</p>
+                        <div class="stats">
+                            <div class="stat"><span class="muted">Short Name</span><strong>RP</strong></div>
+                            <div class="stat"><span class="muted">Roster</span><strong>26</strong></div>
+                            <div class="stat"><span class="muted">Ready</span><strong>24</strong></div>
+                            <div class="stat"><span class="muted">Pending</span><strong>2</strong></div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="head">
+                            <div>
+                                <h2>Team Record</h2>
+                                <p class="muted">Core team attributes</p>
+                            </div>
+                        </div>
+                        <div class="stack">
+                            <label>Team Name<input type="text" value="River Plate"></label>
+                            <div class="two">
+                                <label>Short Name<input type="text" value="RP"></label>
+                                <label>League<select><option selected>Primera Division</option><option>Primera Nacional</option></select></label>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn-primary">Update Team</button>
+                                <button class="btn btn-secondary">Create New</button>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="grid">
+                    <aside class="card">
+                        <div class="head">
+                            <div>
+                                <h2>Teams</h2>
+                                <p class="muted">12 registered clubs</p>
+                            </div>
+                            <span class="badge">Filter</span>
+                        </div>
+                        <input class="search" type="text" placeholder="Search team">
+                        <div class="team-list">
+                            <div class="team active">
+                                <strong>River Plate</strong>
+                                <p class="muted" style="margin-top: 4px;">RP · 26 players</p>
+                            </div>
+                            <div class="team">
+                                <strong>Boca Juniors</strong>
+                                <p class="muted" style="margin-top: 4px;">BOC · 25 players</p>
+                            </div>
+                            <div class="team">
+                                <strong>Racing Club</strong>
+                                <p class="muted" style="margin-top: 4px;">RAC · 24 players</p>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <main class="card">
+                        <div class="head">
+                            <div>
+                                <h2>Roster</h2>
+                                <p class="muted">Players assigned to the selected team</p>
+                            </div>
+                            <span class="status-green">Synced</span>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Player</th>
+                                    <th>Position</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><strong>Franco Armani</strong></td>
+                                    <td>Goalkeeper</td>
+                                    <td><span class="status-green">Ready</span></td>
+                                    <td><span class="badge">Edit</span></td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td><strong>Paulo Diaz</strong></td>
+                                    <td>Defender</td>
+                                    <td><span class="status-green">Ready</span></td>
+                                    <td><span class="badge">Edit</span></td>
+                                </tr>
+                                <tr>
+                                    <td>10</td>
+                                    <td><strong>Manuel Lanzini</strong></td>
+                                    <td>Midfielder</td>
+                                    <td><span class="status-amber">Review</span></td>
+                                    <td><span class="badge">Edit</span></td>
+                                </tr>
+                                <tr>
+                                    <td>19</td>
+                                    <td><strong>Claudio Echeverri</strong></td>
+                                    <td>Midfielder</td>
+                                    <td><span class="status-amber">Pending</span></td>
+                                    <td><span class="badge">Edit</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </main>
+
+                    <aside class="card">
+                        <div class="head">
+                            <div>
+                                <h2>Player Form</h2>
+                                <p class="muted">Add or update roster entry</p>
+                            </div>
+                        </div>
+                        <div class="stack">
+                            <div class="two">
+                                <label>First Name<input type="text" value="Claudio"></label>
+                                <label>Last Name<input type="text" value="Echeverri"></label>
+                            </div>
+                            <div class="two">
+                                <label>Position<select><option>Goalkeeper</option><option>Defender</option><option selected>Midfielder</option><option>Forward</option></select></label>
+                                <label>Shirt Number<input type="number" value="19"></label>
+                            </div>
+                            <label>Assigned Team<select><option selected>River Plate</option><option>Boca Juniors</option></select></label>
+                            <div class="actions">
+                                <button class="btn btn-primary">Save Player</button>
+                                <button class="btn btn-secondary">Clear</button>
+                            </div>
+                            <div class="hint">
+                                <strong>Why this direction</strong>
+                                <p class="sub">Best fit if this admin will later expand into approvals, audit trails, bulk workflows, and denser tables.</p>
+                            </div>
+                        </div>
+                    </aside>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

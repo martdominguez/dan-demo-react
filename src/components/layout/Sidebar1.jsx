@@ -1,4 +1,3 @@
-import './Main.css'
 
 function Sidebar1() {
     return (
@@ -12,10 +11,10 @@ function Sidebar1() {
             </div>
 
             <div className="nav-group">
-                <div className="nav-item">Overview</div>
-                <div className="nav-item active">Teams & Roster</div>
-                <div className="nav-item">Leagues</div>
-                <div className="nav-item">Players</div>
+                <div className="nav-item">Inicio</div>
+                <div className="nav-item">Ligas</div>
+                <div className="nav-item">Equipos</div>
+                <div className="nav-item">Jugadores</div>
             </div>
 
             <div className="sidebar-card">
