@@ -3,21 +3,22 @@ import Titulo from "../../components/commons/Titulo";
 import LigaForm from "./LigaForm";
 import LigaList from "./LigaList";
 import LigaSearch from "./LigaSearch";
-import { useRef } from "react";
+import { useEffect } from "react";
+const API_URL = "http://localhost:8080/core-registry/api/leagues";
 
 const ligaDefaultValue = { id: null, nombre: "", cantidadEquipos: 20 };
  function LigaPage() {
-  const MAX_ID = useRef(1);
+
+  const [listaLigas, setListaLigas] = useState([]);
   const [liga, setLiga] = useState(ligaDefaultValue);
   const [modoEdicion, setModoEdicion] = useState(false);
+
   const actualizarLiga = (atributo, valor) => {
     const ligaNueva = { ...liga, [atributo]: valor };
     setLiga(ligaNueva);
   };
-  const [listaLigas, setListaLigas] = useState([]);
 
   const doNuevo = (modoEdit) => {
-    console.log("doNuevo");
     setLiga(ligaDefaultValue);
     setModoEdicion(modoEdit);
   };
@@ -27,24 +28,34 @@ const ligaDefaultValue = { id: null, nombre: "", cantidadEquipos: 20 };
     setModoEdicion(true);
   };
 
-  const guardarLiga = () => {
-    if (liga.id) {
-      setListaLigas(
-        listaLigas.map((l) => {
-          if (l.id === liga.id) {
-            l.nombre = liga.nombre;
-            l.cantidadEquipos = liga.cantidadEquipos;
-          }
-          return l;
-        })
-      );
-    } else {
-      setListaLigas([...listaLigas, { ...liga, id: MAX_ID.current++ }]);
-    }
+  const guardarLiga = async () => {
+    const API_URL_GUARDAR = liga.id ? `${API_URL}/${liga.id}` : API_URL;
+
+    const response = await fetch(API_URL_GUARDAR, {
+      method: liga.id ? "PUT" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(liga),
+    });
+
+    const newLiga = await response.json();
+    setListaLigas(listaLigas.map((liga) => (liga.id === newLiga.id ? newLiga : liga)));
     setLiga(ligaDefaultValue);
     setModoEdicion(false);
   };
-
+  
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    console.log("Cargando ligas...");
+    const loadLigas = async () => {
+      const response = await fetch(API_URL);
+      const data = await response.json();
+      setListaLigas(data);
+      setLoading(false);
+    };
+    if(loading) loadLigas();
+  }, [loading]);
 
   return (
     <main className="main">
