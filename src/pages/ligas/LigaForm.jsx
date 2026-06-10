@@ -18,11 +18,11 @@ function LigaForm({ligaData,actualizarData, guardarLiga, doNuevo, modoEdicion}) 
       <div className="stack">
         <label>
           Nombre de la liga
-          <input type="text" disabled={!modoEdicion} name="nombre" placeholder="Premier league" value={ligaData.nombre} onChange={handleChange} />
+          <input type="text" disabled={!modoEdicion} name="name" placeholder="Premier league" value={ligaData.name} onChange={handleChange} />
         </label>
         <label>
           Cantidad de equipos
-          <input type="number" disabled={!modoEdicion} name="cantidadEquipos" placeholder="20" min={18} max={22} value={ligaData.cantidadEquipos} onChange={handleChange} />
+          <input type="number" disabled={!modoEdicion} name="amountOfTeams" placeholder="20" min={18} max={22} value={ligaData.amountOfTeams} onChange={handleChange} />
         </label>
         <div className="actions">
           <button className={`btn btn-primary${editDisabledClass}`} disabled={!modoEdicion}  onClick={guardarLiga}>Guardar</button>

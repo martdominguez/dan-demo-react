@@ -4,13 +4,15 @@ import LigaForm from "./LigaForm";
 import LigaList from "./LigaList";
 import LigaSearch from "./LigaSearch";
 import { useEffect } from "react";
+
+const ligaDefaultValue = { id: null, name: "", amountOfTeams: 20, country:"Argentina" };
 const API_URL = "http://localhost:8080/core-registry/api/leagues";
 
-const ligaDefaultValue = { id: null, nombre: "", cantidadEquipos: 20 };
- function LigaPage() {
+function LigaPage() {
 
   const [listaLigas, setListaLigas] = useState([]);
   const [liga, setLiga] = useState(ligaDefaultValue);
+  const [loading, setLoading] = useState(true);
   const [modoEdicion, setModoEdicion] = useState(false);
 
   const actualizarLiga = (atributo, valor) => {
@@ -43,9 +45,9 @@ const ligaDefaultValue = { id: null, nombre: "", cantidadEquipos: 20 };
     setListaLigas(listaLigas.map((liga) => (liga.id === newLiga.id ? newLiga : liga)));
     setLiga(ligaDefaultValue);
     setModoEdicion(false);
+    setLoading(true);
   };
   
-  const [loading, setLoading] = useState(true);
   useEffect(() => {
     console.log("Cargando ligas...");
     const loadLigas = async () => {
