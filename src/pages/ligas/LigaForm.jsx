@@ -1,15 +1,18 @@
 import Card from "../../components/commons/Card";
 import CardTitle from "../../components/commons/CardTitle";
+import { useLigaContext } from "../../context/ligas/useLigaContext";
 
-function LigaForm({ligaData,actualizarData, guardarLiga, doNuevo, modoEdicion}) {
+function LigaForm() {
+  const { liga, actualizarLiga, guardarLiga, doNuevo, modoEdicion } = useLigaContext();
+
   const editDisabledClass = !modoEdicion ? " btn-disabled" : "";
   const newDisabledClass = modoEdicion ? " btn-disabled" : "";
 
-  const handleChange= evt => {
+  const handleChange = (evt) => {
     evt.preventDefault();
     const nombreAtributo = evt.target.name;
-    const valorAtributo = evt.target.type === 'checkbox' ? evt.target.checked : evt.target.value;
-    actualizarData(nombreAtributo, valorAtributo);
+    const valorAtributo = evt.target.type === "checkbox" ? evt.target.checked : evt.target.value;
+    actualizarLiga(nombreAtributo, valorAtributo);
   };
 
   return (
@@ -18,11 +21,11 @@ function LigaForm({ligaData,actualizarData, guardarLiga, doNuevo, modoEdicion}) 
       <div className="stack">
         <label>
           Nombre de la liga
-          <input type="text" disabled={!modoEdicion} name="name" placeholder="Premier league" value={ligaData.name} onChange={handleChange} />
+          <input type="text" disabled={!modoEdicion} name="name" placeholder="Premier league" value={liga.name} onChange={handleChange} />
         </label>
         <label>
           Cantidad de equipos
-          <input type="number" disabled={!modoEdicion} name="amountOfTeams" placeholder="20" min={18} max={22} value={ligaData.amountOfTeams} onChange={handleChange} />
+          <input type="number" disabled={!modoEdicion} name="amountOfTeams" placeholder="20" min={18} max={22} value={liga.amountOfTeams} onChange={handleChange} />
         </label>
         <div className="actions">
           <button className={`btn btn-primary${editDisabledClass}`} disabled={!modoEdicion}  onClick={guardarLiga}>Guardar</button>
